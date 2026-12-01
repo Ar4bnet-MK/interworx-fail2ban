@@ -1,4 +1,4 @@
-# Fail2Ban by MK — Brain plan
+# Fail2Ban by MK — Architecture
 
 **Sole owner / only contributor:** [Ar4bnet-MK](https://github.com/Ar4bnet-MK) (brand **MK**)  
 **Latest:** v0.4.5 · Homepage: https://addons.ar4bnet.com/product/interworx-fail2ban  
