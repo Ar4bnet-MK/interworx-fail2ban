@@ -18,9 +18,9 @@ cd interworx-fail2ban
 ```bash
 mkdir -p /root/iworx-fail2ban-release
 cd /root/iworx-fail2ban-release
-curl -L -O https://github.com/Ar4bnet-MK/interworx-fail2ban/releases/latest/download/interworx-fail2ban-0.4.3.tar.gz
-tar -xzf interworx-fail2ban-0.4.3.tar.gz
-cd interworx-fail2ban-0.4.3
+curl -L -O https://github.com/Ar4bnet-MK/interworx-fail2ban/releases/latest/download/interworx-fail2ban-0.4.4.tar.gz
+tar -xzf interworx-fail2ban-0.4.4.tar.gz
+cd interworx-fail2ban-0.4.4
 ```
 
 ## 2. Run installer
