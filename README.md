@@ -1,7 +1,7 @@
 # Fail2Ban by MK (InterWorx)
 
 **Author / Owner:** [Ar4bnet-MK](https://github.com/Ar4bnet-MK) (MK)  
-**Version:** 0.4.2  
+**Version:** 0.4.3  
 **Platform:** InterWorx 8 (NodeWorx / SiteWorx)
 
 Fail2Ban manager for InterWorx: install, stock jails, bans/unban, global whitelist, jail toggles, APF-aware, ModSecurity bridge.
@@ -44,9 +44,9 @@ cd interworx-fail2ban
 
 ```bash
 curl -L -o interworx-fail2ban.tar.gz \
-  https://github.com/Ar4bnet-MK/interworx-fail2ban/releases/latest/download/interworx-fail2ban-0.4.2.tar.gz
+  https://github.com/Ar4bnet-MK/interworx-fail2ban/releases/latest/download/interworx-fail2ban-0.4.3.tar.gz
 tar -xzf interworx-fail2ban.tar.gz
-cd interworx-fail2ban-0.4.2
+cd interworx-fail2ban-0.4.3
 ./install.sh fresh
 ```
 
@@ -75,3 +75,9 @@ Full steps: see [INSTALL.md](INSTALL.md).
 
 Copyright © 2026 **Ar4bnet-MK (MK)**. All rights reserved.  
 See [LICENSE](LICENSE). Outside contributions are not accepted.
+
+---
+
+## Branded blocked page
+
+Installers deploy an MK security page at `/usr/share/iworx-mk-security/blocked.html` and configure Apache `ErrorDocument` for **403 / 406 / 429 / 503** (replacing the AlmaLinux default test page). Links: [InterWorx stack](https://addons.ar4bnet.com/platform/interworx) · [GitHub](https://github.com/Ar4bnet-MK).

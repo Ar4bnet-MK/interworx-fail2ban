@@ -44,10 +44,10 @@ find_modsec_pkg() {
     echo "$MODSEC_PKG_DIR"; return 0
   fi
   for cand in \
-    "$ROOT_DIR/../interworx-modsecurity-0.5.1" \
-    "$ROOT_DIR/../interworx-modsecurity-0.5.0" \
-    "/root/iworx-modsecurity-release/interworx-modsecurity-0.5.1" \
-    "/root/iworx-modsecurity-release/interworx-modsecurity-0.5.0"
+    "$ROOT_DIR/../interworx-modsecurity-0.5.3" \
+    "$ROOT_DIR/../interworx-modsecurity-0.5.2" \
+    "/root/iworx-modsecurity-release/interworx-modsecurity-0.5.3" \
+    "/root/iworx-modsecurity-release/interworx-modsecurity-0.5.2"
   do
     if [[ -d "$cand/plugin" && -f "$cand/install.sh" ]]; then echo "$cand"; return 0; fi
   done
@@ -65,6 +65,9 @@ chown -R iworx:iworx "$PLUGIN_DST"
 chown root:root "$PLUGIN_DST/bin/f2b-priv"
 chmod 755 "$PLUGIN_DST/bin/f2b-priv" "$PLUGIN_DST/bin/f2b-ctl" \
   "$PLUGIN_DST/bin/smoke-test.sh" 2>/dev/null || true
+
+echo "==> Installing MK branded security blocked page (403/406/429/503)"
+bash "$ROOT_DIR/share/install-blocked-page.sh" "$ROOT_DIR/share/blocked.html"
 
 echo "==> Enabling Fail2Ban plugin"
 if [[ -x /home/interworx/bin/nodeworx.pex ]]; then

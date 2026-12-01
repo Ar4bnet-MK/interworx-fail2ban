@@ -292,7 +292,7 @@ class Plugin_Fail2ban_Installer
         $s['fail2ban_integration'] = true;
         $s['setup_completed_at'] = gmdate('c');
         $s['notes'] = 'Integration enabled by setup.';
-        $s['version'] = '0.4.2';
+        $s['version'] = '0.4.3';
         $saved = Plugin_Fail2ban_State::save($s);
         return array(
             'ok' => $saved,
