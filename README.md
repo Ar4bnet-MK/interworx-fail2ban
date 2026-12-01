@@ -1,0 +1,77 @@
+# Fail2Ban by MK (InterWorx)
+
+**Author / Owner:** [Ar4bnet-MK](https://github.com/Ar4bnet-MK) (MK)  
+**Version:** 0.4.2  
+**Platform:** InterWorx 8 (NodeWorx / SiteWorx)
+
+Fail2Ban manager for InterWorx: install, stock jails, bans/unban, global whitelist, jail toggles, APF-aware, ModSecurity bridge.
+
+> Maintained **only** by **Ar4bnet-MK**. This project does **not** accept outside contributors or pull requests.
+
+---
+
+## Features
+
+- Fresh / Adopt setup with auto server-IP whitelist (loopback + NIC/public IPs)
+- Stock jails: `sshd`, Apache auth/bots/overflows, `recidive`
+- Ban list + unban + whitelist+unban
+- Per-jail On/Off + default bantime/findtime/maxretry
+- Optional APF allow sync from whitelist
+- Auto `apache-modsecurity` jail when ModSecurity by MK is present
+- Optional stack install: Fail2Ban + ModSecurity together
+
+---
+
+## Quick install
+
+```bash
+git clone https://github.com/Ar4bnet-MK/interworx-fail2ban.git
+cd interworx-fail2ban
+./install.sh fresh
+```
+
+### Maximum security (also install ModSecurity by MK)
+
+```bash
+./install.sh stack
+# or:
+./install.sh fresh --with-modsecurity ../interworx-modsecurity
+```
+
+---
+
+## Install from release tarball
+
+```bash
+curl -L -o interworx-fail2ban.tar.gz \
+  https://github.com/Ar4bnet-MK/interworx-fail2ban/releases/latest/download/interworx-fail2ban-0.4.2.tar.gz
+tar -xzf interworx-fail2ban.tar.gz
+cd interworx-fail2ban-0.4.2
+./install.sh fresh
+```
+
+---
+
+## After install
+
+1. Open **NodeWorx → Server → Fail2Ban by MK**
+2. Check **Jails**, **Banned**, **Settings**
+3. Confirm SSH (`sshd`) jail is On
+
+Full steps: see [INSTALL.md](INSTALL.md).
+
+---
+
+## Related projects (same author)
+
+| Repo | Role |
+|------|------|
+| [interworx-secureworx](https://github.com/Ar4bnet-MK/interworx-secureworx) | Security hub — install both + On/Off dashboard |
+| [interworx-modsecurity](https://github.com/Ar4bnet-MK/interworx-modsecurity) | ModSecurity WAF manager |
+
+---
+
+## Ownership
+
+Copyright © 2026 **Ar4bnet-MK (MK)**. All rights reserved.  
+See [LICENSE](LICENSE). Outside contributions are not accepted.

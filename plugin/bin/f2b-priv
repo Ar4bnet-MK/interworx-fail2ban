@@ -1,0 +1,213 @@
+#!/bin/bash
+# Privileged helper for InterWorx Fail2Ban plugin.
+set -euo pipefail
+umask 022
+
+PRIV_BIN="/usr/local/interworx/plugins/fail2ban/bin/f2b-priv"
+STAGING="/var/lib/iworx-fail2ban/staging"
+SUDOERS_DST="/etc/sudoers.d/iworx-fail2ban"
+JAIL_D="/etc/fail2ban/jail.d"
+PLUGIN_JAIL="$JAIL_D/00-iworx-fail2ban.conf"
+WHITELIST_JAIL="$JAIL_D/99-iworx-whitelist.local"
+IGNOREIP_STAGING="$STAGING/ignoreip.txt"
+
+cmd="${1:-}"
+
+case "$cmd" in
+  ping)
+    /usr/bin/fail2ban-client ping
+    ;;
+  status)
+    /usr/bin/fail2ban-client status
+    ;;
+  jails)
+    # print jail names comma-separated
+    /usr/bin/fail2ban-client status | awk -F: '/Jail list:/ {gsub(/ /,"",$2); print $2}'
+    ;;
+  banned)
+    /usr/bin/fail2ban-client status
+    ;;
+  reload)
+    /usr/bin/fail2ban-client reload
+    ;;
+  restart|start)
+    /usr/bin/systemctl restart fail2ban
+    ;;
+  enable)
+    /usr/bin/systemctl enable fail2ban
+    ;;
+  install-packages)
+    if command -v dnf >/dev/null 2>&1; then
+      dnf -y install fail2ban
+    else
+      yum -y install fail2ban
+    fi
+    ;;
+  apply-setup)
+    mkdir -p /var/lib/iworx-fail2ban/state "$STAGING" "$JAIL_D"
+    # NodeWorx runs as iworx and must be able to update plugin state.
+    chown -R iworx:iworx /var/lib/iworx-fail2ban
+    chmod 755 /var/lib/iworx-fail2ban /var/lib/iworx-fail2ban/state "$STAGING"
+    if [ -f "$STAGING/sudoers" ]; then
+      cp -f "$STAGING/sudoers" "$SUDOERS_DST"
+      chmod 440 "$SUDOERS_DST"
+      visudo -cf "$SUDOERS_DST"
+    fi
+    if [ -f "$STAGING/00-iworx-fail2ban.conf" ]; then
+      cp -f "$STAGING/00-iworx-fail2ban.conf" "$PLUGIN_JAIL"
+      chmod 644 "$PLUGIN_JAIL"
+    fi
+    echo "apply-setup ok"
+    ;;
+  apply-jail-config)
+    for f in 10-iworx-defaults.local 60-iworx-jail-toggles.local; do
+      if [ -f "$STAGING/$f" ]; then
+        cp -f "$STAGING/$f" "$JAIL_D/$f"
+        chmod 644 "$JAIL_D/$f"
+      fi
+    done
+    /usr/bin/fail2ban-client reload
+    echo "jail-config ok"
+    ;;
+  apply-apf-allow)
+    BLOCK="$STAGING/apf-allow-block.txt"
+    DEST="/etc/apf/allow_hosts.rules"
+    if [ ! -f "$BLOCK" ]; then
+      echo "missing apf block" >&2
+      exit 1
+    fi
+    if [ ! -d /etc/apf ]; then
+      echo "apf not installed"
+      exit 0
+    fi
+    touch "$DEST"
+    # strip previous managed block
+    awk '
+      BEGIN{skip=0}
+      /^# BEGIN iworx-fail2ban-whitelist$/{skip=1; next}
+      /^# END iworx-fail2ban-whitelist$/{skip=0; next}
+      skip==0{print}
+    ' "$DEST" > "$DEST.tmp"
+    echo >> "$DEST.tmp"
+    cat "$BLOCK" >> "$DEST.tmp"
+    mv -f "$DEST.tmp" "$DEST"
+    chmod 600 "$DEST"
+    if [ -x /usr/local/sbin/apf ]; then
+      /usr/local/sbin/apf -r || true
+    elif [ -x /etc/apf/apf ]; then
+      /etc/apf/apf -r || true
+    fi
+    echo "apf-allow ok"
+    ;;
+  apply-modsec-bridge)
+    SRC="$STAGING/50-iworx-modsecurity.local"
+    DST="/etc/fail2ban/jail.d/50-iworx-modsecurity.local"
+    if [ ! -f "$SRC" ]; then
+      # write default bridge jail
+      cat > "$DST" <<'EOF'
+; Auto-enabled by InterWorx Fail2Ban ↔ ModSecurity bridge
+[apache-modsecurity]
+enabled = true
+port    = http,https
+filter  = apache-modsecurity
+logpath = %(apache_error_log)s
+maxretry = 3
+findtime = 10m
+bantime  = 1h
+EOF
+    else
+      cp -f "$SRC" "$DST"
+    fi
+    chmod 644 "$DST"
+    /usr/bin/fail2ban-client reload
+    echo "modsec-bridge ok"
+    ;;
+  apply-whitelist)
+    # Reads one IP/CIDR per line from staging; writes global ignoreip jail snippet.
+    if [ ! -f "$IGNOREIP_STAGING" ]; then
+      echo "missing $IGNOREIP_STAGING" >&2
+      exit 1
+    fi
+    # Validate entries (IP or CIDR only)
+    entries=()
+    while IFS= read -r line || [ -n "$line" ]; do
+      line="$(echo "$line" | tr -d '\r' | sed 's/#.*//;s/^[[:space:]]*//;s/[[:space:]]*$//')"
+      [ -z "$line" ] && continue
+      case "$line" in
+        *[!0-9a-fA-F:./]*)
+          echo "invalid ignoreip entry: $line" >&2
+          exit 1
+          ;;
+      esac
+      entries+=("$line")
+    done < "$IGNOREIP_STAGING"
+    if [ "${#entries[@]}" -eq 0 ]; then
+      entries=(127.0.0.1/8 ::1)
+    fi
+    {
+      echo "; Managed by InterWorx Fail2Ban plugin — global whitelist"
+      echo "; Fresh install does not overwrite this file."
+      echo "[DEFAULT]"
+      echo -n "ignoreip ="
+      for e in "${entries[@]}"; do
+        echo -n " $e"
+      done
+      echo
+    } > "$WHITELIST_JAIL"
+    chmod 644 "$WHITELIST_JAIL"
+    /usr/bin/fail2ban-client reload
+    echo "whitelist ok (${#entries[@]} entries)"
+    ;;
+  install-companion-modsec)
+    # Copy ModSecurity plugin from an unpacked package path staged by Companion.php
+    SRC_FILE="$STAGING/companion-src.path"
+    MODE_FILE="$STAGING/companion-mode.txt"
+    if [ ! -f "$SRC_FILE" ]; then
+      echo "missing companion-src.path" >&2
+      exit 1
+    fi
+    SRC="$(tr -d '[:space:]' < "$SRC_FILE")"
+    case "$SRC" in
+      /root/iworx-modsecurity-release/interworx-modsecurity-*|\
+      /usr/local/src/interworx-modsecurity-*|\
+      /opt/iworx/interworx-modsecurity-*)
+        ;;
+      *)
+        echo "refuse companion src: $SRC" >&2
+        exit 1
+        ;;
+    esac
+    if [ ! -d "$SRC/plugin" ] || [ ! -f "$SRC/plugin/plugin.ini" ]; then
+      echo "invalid ModSecurity package: $SRC" >&2
+      exit 1
+    fi
+    DST="/usr/local/interworx/plugins/modsecurity"
+    mkdir -p "$DST"
+    if command -v rsync >/dev/null 2>&1; then
+      rsync -a --delete --exclude 'var/*' --exclude '.git' "$SRC/plugin/" "$DST/"
+    else
+      cp -a "$SRC/plugin/." "$DST/"
+    fi
+    mkdir -p "$DST/var"
+    touch "$DST/var/.gitkeep"
+    chown -R iworx:iworx "$DST"
+    if [ -f "$DST/bin/modsec-priv" ]; then
+      chown root:root "$DST/bin/modsec-priv"
+      chmod 755 "$DST/bin/modsec-priv"
+    fi
+    chmod 755 "$DST/bin/modsec-ctl" "$DST/bin/smoke-test.sh" 2>/dev/null || true
+    echo "companion-modsec copied from $SRC"
+    ;;
+  baninfo:*)
+    jail="${cmd#baninfo:}"
+    /usr/bin/fail2ban-client status "$jail"
+    ;;
+  unban:*)
+    ip="${cmd#unban:}"
+    /usr/bin/fail2ban-client unban "$ip"
+    ;;
+  *)
+    echo "Usage: f2b-priv <ping|status|jails|banned|reload|restart|start|enable|install-packages|apply-setup|apply-whitelist|install-companion-modsec|baninfo:JAIL|unban:IP>" >&2
+    exit 2
+    ;;
+esac

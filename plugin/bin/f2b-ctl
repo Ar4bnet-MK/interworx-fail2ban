@@ -1,0 +1,62 @@
+#!/usr/bin/env php
+<?php
+$root = dirname(__DIR__);
+require_once $root . '/lib/Paths.php';
+require_once $root . '/lib/State.php';
+require_once $root . '/lib/RootExec.php';
+require_once $root . '/lib/Status.php';
+require_once $root . '/lib/Jails.php';
+require_once $root . '/lib/Installer.php';
+require_once $root . '/lib/Whitelist.php';
+
+$cmd = isset($argv[1]) ? $argv[1] : 'help';
+
+switch ($cmd) {
+    case 'status':
+        echo json_encode(Plugin_Fail2ban_Status::collect(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . PHP_EOL;
+        break;
+    case 'detect':
+        echo json_encode(Plugin_Fail2ban_Installer::detect(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . PHP_EOL;
+        break;
+    case 'jails':
+        echo json_encode(Plugin_Fail2ban_Jails::listDetailed(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . PHP_EOL;
+        break;
+    case 'banned':
+        echo json_encode(Plugin_Fail2ban_Jails::allBanned(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . PHP_EOL;
+        break;
+    case 'unban':
+        $ip = isset($argv[2]) ? $argv[2] : '';
+        $r = Plugin_Fail2ban_Jails::unban($ip);
+        echo json_encode($r, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . PHP_EOL;
+        exit(!empty($r['ok']) ? 0 : 1);
+    case 'whitelist':
+        $sub = isset($argv[2]) ? $argv[2] : 'list';
+        if ($sub === 'list') {
+            echo json_encode(Plugin_Fail2ban_Whitelist::listEntries(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . PHP_EOL;
+            break;
+        }
+        if ($sub === 'add') {
+            $r = Plugin_Fail2ban_Whitelist::add(isset($argv[3]) ? $argv[3] : '');
+            echo json_encode($r, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . PHP_EOL;
+            exit(!empty($r['ok']) ? 0 : 1);
+        }
+        if ($sub === 'remove') {
+            $r = Plugin_Fail2ban_Whitelist::remove(isset($argv[3]) ? $argv[3] : '');
+            echo json_encode($r, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . PHP_EOL;
+            exit(!empty($r['ok']) ? 0 : 1);
+        }
+        fwrite(STDERR, "Usage: f2b-ctl whitelist [list|add IP|remove IP]\n");
+        exit(1);
+    case 'setup':
+        $mode = isset($argv[2]) ? $argv[2] : 'fresh';
+        $r = Plugin_Fail2ban_Installer::setup($mode);
+        echo json_encode($r, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . PHP_EOL;
+        exit(!empty($r['ok']) ? 0 : 1);
+    case 'state':
+        echo json_encode(Plugin_Fail2ban_State::load(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . PHP_EOL;
+        break;
+    case 'help':
+    default:
+        fwrite(STDERR, "Usage: f2b-ctl <status|detect|jails|banned|unban IP|whitelist [list|add|remove]|setup [fresh|adopt]|state|help>\n");
+        exit($cmd === 'help' ? 0 : 1);
+}
