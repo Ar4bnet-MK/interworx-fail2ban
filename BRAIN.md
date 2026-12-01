@@ -1,7 +1,7 @@
 # Fail2Ban by MK — Brain plan
 
 **Sole owner / only contributor:** [Ar4bnet-MK](https://github.com/Ar4bnet-MK) (brand **MK**)  
-**Latest:** v0.4.4 · Homepage: https://addons.ar4bnet.com/product/interworx-fail2ban  
+**Latest:** v0.4.5 · Homepage: https://addons.ar4bnet.com/product/interworx-fail2ban  
 
 Outside contributors, co-authors, and pull requests are **not accepted**. Every commit and GitHub Release must be authored solely by **Ar4bnet-MK** (`info@ar4bnet.com`).
 
@@ -12,7 +12,7 @@ Fail2Ban manager for InterWorx: jails, bans/unban, whitelist, APF-aware, ModSecu
 ## Map (this product)
 
 ```
-NodeWorx → Fail2Ban by MK v0.4.4
+NodeWorx → Fail2Ban by MK v0.4.5
               ├─► fail2ban service (sshd, Apache jails, recidive, …)
               ├─► iptables / netfilter enforcement
               ├─► APF allow sync from whitelist (optional)
@@ -34,3 +34,8 @@ NodeWorx → Fail2Ban by MK v0.4.4
 
 - [interworx-secureworx](https://github.com/Ar4bnet-MK/interworx-secureworx) — hub / stack · v0.1.3
 - [interworx-modsecurity](https://github.com/Ar4bnet-MK/interworx-modsecurity) — WAF companion · v0.5.4
+
+## Fix notes (v0.4.5)
+
+- Panel whitelist writes staging as `iworx`; root-owned `ignoreip.txt` leftovers are replaced safely.
+- Global whitelist applies via `/etc/fail2ban/jail.d/99-iworx-whitelist.local` `[DEFAULT] ignoreip`.

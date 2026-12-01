@@ -14,7 +14,7 @@ class Plugin_Fail2ban_Status
         $jails = self::jailNames();
 
         return array(
-            'plugin_version' => '0.4.4',
+            'plugin_version' => '0.4.5',
             'package' => $pkg,
             'installed' => $installed,
             'running' => $running,

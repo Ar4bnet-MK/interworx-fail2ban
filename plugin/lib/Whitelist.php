@@ -3,6 +3,7 @@ require_once __DIR__ . '/Paths.php';
 require_once __DIR__ . '/State.php';
 require_once __DIR__ . '/RootExec.php';
 require_once __DIR__ . '/ServerIps.php';
+require_once __DIR__ . '/Staging.php';
 
 /**
  * Global Fail2Ban ignoreip (whitelist) management.
@@ -84,12 +85,11 @@ class Plugin_Fail2ban_Whitelist
         }
         $list = $normalized['entries'];
 
-        $dir = Plugin_Fail2ban_Paths::STAGING_DIR;
-        if (!is_dir($dir)) {
-            @mkdir($dir, 0755, true);
-        }
+        Plugin_Fail2ban_Staging::ensureDirs();
         $staged = Plugin_Fail2ban_Paths::IGNOREIP_STAGING;
-        if (@file_put_contents($staged, implode("\n", $list) . "\n") === false) {
+        // Global whitelist: written to staging, then applied to
+        // /etc/fail2ban/jail.d/99-iworx-whitelist.local [DEFAULT] ignoreip (all jails).
+        if (!Plugin_Fail2ban_Staging::writeFile($staged, implode("\n", $list) . "\n")) {
             return array('ok' => false, 'message' => 'Could not write staging ignoreip.txt');
         }
 

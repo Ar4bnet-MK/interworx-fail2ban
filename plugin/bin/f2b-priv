@@ -45,7 +45,7 @@ case "$cmd" in
     ;;
   apply-setup)
     mkdir -p /var/lib/iworx-fail2ban/state "$STAGING" "$JAIL_D"
-    # NodeWorx runs as iworx and must be able to update plugin state.
+    # NodeWorx runs as iworx and must be able to update plugin state + staging.
     chown -R iworx:iworx /var/lib/iworx-fail2ban
     chmod 755 /var/lib/iworx-fail2ban /var/lib/iworx-fail2ban/state "$STAGING"
     if [ -f "$STAGING/sudoers" ]; then
@@ -57,6 +57,7 @@ case "$cmd" in
       cp -f "$STAGING/00-iworx-fail2ban.conf" "$PLUGIN_JAIL"
       chmod 644 "$PLUGIN_JAIL"
     fi
+    chown -R iworx:iworx /var/lib/iworx-fail2ban
     echo "apply-setup ok"
     ;;
   apply-jail-config)
@@ -66,6 +67,7 @@ case "$cmd" in
         chmod 644 "$JAIL_D/$f"
       fi
     done
+    chown -R iworx:iworx "$STAGING" 2>/dev/null || true
     /usr/bin/fail2ban-client reload
     echo "jail-config ok"
     ;;
@@ -155,8 +157,10 @@ EOF
       echo
     } > "$WHITELIST_JAIL"
     chmod 644 "$WHITELIST_JAIL"
+    # Keep staging writable for next NodeWorx (iworx) whitelist edits.
+    chown -R iworx:iworx "$STAGING" 2>/dev/null || true
     /usr/bin/fail2ban-client reload
-    echo "whitelist ok (${#entries[@]} entries)"
+    echo "whitelist ok (${#entries[@]} entries) → $WHITELIST_JAIL [DEFAULT] ignoreip (global)"
     ;;
   install-companion-modsec)
     # Copy ModSecurity plugin from an unpacked package path staged by Companion.php

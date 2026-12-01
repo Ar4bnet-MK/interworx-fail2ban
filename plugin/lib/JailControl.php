@@ -151,11 +151,11 @@ class Plugin_Fail2ban_JailControl
                 'message' => ($code === 0) ? $okMsg : implode("\n", $out),
             );
         }
-        $dir = dirname($staging);
-        if (!is_dir($dir)) {
-            @mkdir($dir, 0755, true);
+        require_once __DIR__ . '/Staging.php';
+        Plugin_Fail2ban_Staging::ensureDirs();
+        if (!Plugin_Fail2ban_Staging::writeFile($staging, $content)) {
+            return array('ok' => false, 'message' => 'Could not write staging jail config');
         }
-        @file_put_contents($staging, $content);
         $r = Plugin_Fail2ban_RootExec::run('apply-jail-config');
         return array(
             'ok' => !empty($r['ok']) || is_file($dest),

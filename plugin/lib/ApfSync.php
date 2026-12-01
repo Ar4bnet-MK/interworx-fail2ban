@@ -33,8 +33,11 @@ class Plugin_Fail2ban_ApfSync
         $lines[] = self::MARK_END;
         $block = implode("\n", $lines) . "\n";
 
+        require_once __DIR__ . '/Staging.php';
         $staging = '/var/lib/iworx-fail2ban/staging/apf-allow-block.txt';
-        @file_put_contents($staging, $block);
+        if (!Plugin_Fail2ban_Staging::writeFile($staging, $block)) {
+            return array('ok' => false, 'message' => 'Could not write staging APF allow block');
+        }
 
         if (function_exists('posix_geteuid') && posix_geteuid() === 0) {
             return self::applyBlock($block);

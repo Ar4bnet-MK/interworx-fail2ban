@@ -1,7 +1,7 @@
 # Fail2Ban by MK (InterWorx)
 
 **Author / Owner:** [Ar4bnet-MK](https://github.com/Ar4bnet-MK) (MK)  
-**Version:** 0.4.4  
+**Version:** 0.4.5  
 **Platform:** InterWorx 8 (NodeWorx / SiteWorx)
 
 Fail2Ban manager for InterWorx: install, stock jails, bans/unban, global whitelist, jail toggles, APF-aware, ModSecurity bridge.
@@ -44,9 +44,9 @@ cd interworx-fail2ban
 
 ```bash
 curl -L -o interworx-fail2ban.tar.gz \
-  https://github.com/Ar4bnet-MK/interworx-fail2ban/releases/latest/download/interworx-fail2ban-0.4.4.tar.gz
+  https://github.com/Ar4bnet-MK/interworx-fail2ban/releases/latest/download/interworx-fail2ban-0.4.5.tar.gz
 tar -xzf interworx-fail2ban.tar.gz
-cd interworx-fail2ban-0.4.4
+cd interworx-fail2ban-0.4.5
 ./install.sh fresh
 ```
 

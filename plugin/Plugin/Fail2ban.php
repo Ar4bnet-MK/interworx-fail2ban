@@ -22,7 +22,7 @@ require_once dirname(__DIR__) . '/lib/Companion.php';
 
 class Plugin_Fail2ban extends Plugin
 {
-    const VERSION = '0.4.4';
+    const VERSION = '0.4.5';
 
     protected function _init()
     {
