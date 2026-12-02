@@ -19,7 +19,6 @@ Fail2Ban manager for InterWorx: install, stock jails, bans/unban, global whiteli
 
 Part of the **MK InterWorx** stack: SecureWorx (hub) → ModSecurity (WAF) + Fail2Ban (bans) → Apache/CRS, bridge jail, MK blocked page, iptables.
 
-![MK InterWorx system map](docs/assets/system-map.png)
 
 ```mermaid
 flowchart TB
