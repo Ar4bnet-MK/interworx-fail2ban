@@ -10,6 +10,12 @@ Fail2Ban manager for InterWorx: install, stock jails, bans/unban, global whiteli
 
 ---
 
+## Screenshot
+
+![Fail2Ban by MK](docs/assets/fail2ban.png)
+
+---
+
 ## Features
 
 - Fresh / Adopt setup with auto server-IP whitelist (loopback + NIC/public IPs)
