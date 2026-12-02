@@ -23,8 +23,8 @@ Part of the **MK InterWorx** stack: SecureWorx (hub) → ModSecurity (WAF) + Fai
 ```mermaid
 flowchart TB
   OP["Operator<br/><small>NodeWorx / root</small>"]
-  SW["SecureWorx by MK<br/><small>hub · v0.2.0</small>"]
-  MS["ModSecurity by MK<br/><small>WAF · v0.5.4</small>"]
+  SW["SecureWorx by MK<br/><small>hub · v0.2.1</small>"]
+  MS["ModSecurity by MK<br/><small>WAF · v0.5.5</small>"]
   F2B["Fail2Ban by MK<br/><small>bans · v0.4.5</small>"]
   AP["Apache + ModSec"]
   CRS["OWASP CRS"]

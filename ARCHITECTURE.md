@@ -33,7 +33,7 @@ NodeWorx → Fail2Ban by MK v0.4.5
 ## Related
 
 - [interworx-secureworx](https://github.com/Ar4bnet-MK/interworx-secureworx) — hub / stack · v0.1.3
-- [interworx-modsecurity](https://github.com/Ar4bnet-MK/interworx-modsecurity) — WAF companion · v0.5.4
+- [interworx-modsecurity](https://github.com/Ar4bnet-MK/interworx-modsecurity) — WAF companion · v0.5.5
 
 ## Fix notes (v0.4.5)
 
